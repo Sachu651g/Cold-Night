@@ -1,0 +1,76 @@
+import {test,expect} from '@playwright/test';
+
+test('saved dispatch transitions drive five new tools without speculative writes', async ({page})=>{
+  test.setTimeout(95_000);
+  await page.setViewportSize({width:1440,height:940});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/?render=software');
+  const nav=page.getByRole('navigation',{name:'Main navigation'});
+  const tab=name=>nav.getByRole('button',{name,exact:true});
+  await expect(page.getByRole('heading',{name:'Hearth House Shelter'})).toBeVisible();
+  const stage=page.getByRole('region',{name:'Interactive relief scene'});
+  const canvas=await stage.locator('canvas').elementHandle();
+  const record=await page.locator('footer code').textContent();
+  await page.getByRole('button',{name:'Run claim demo'}).click();
+  await expect(page.getByText('One claim accepted. One conflict. Owner verified by GET.')).toBeVisible();
+  await tab('Pickups').click();
+  const sim=page.getByRole('region',{name:'Demand change'});
+  await sim.getByRole('button',{name:/Raise shelter demand/}).click();
+  await expect(sim.getByTestId('split-unassigned')).toHaveText('16');
+  await tab('Planning').click();
+  await expect(stage).toHaveAttribute('data-view','Planning');
+  expect(await stage.locator('canvas').evaluate((node,first)=>node===first,canvas)).toBe(true);
+  await page.getByRole('button',{name:'Delay',exact:true}).click();
+  await page.getByRole('button',{name:'Analyze note'}).click();
+  await expect(page.getByText('Test a delay or backup',{exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Open suggested view'}).click();
+  await expect(page.getByTestId('drill-uncovered')).toHaveText('16');
+  await expect(page.getByTestId('planner-uncovered')).toHaveText('0');
+  await page.getByLabel('Travel estimate (min)').fill('65');
+  await expect(page.getByTestId('planner-uncovered')).toHaveText('16');
+  await page.getByLabel('Travel estimate (min)').fill('30');
+  await expect(page.getByTestId('planner-proposed')).toHaveText('16');
+  await tab('Analytics').click();
+  await expect(stage).toHaveAttribute('data-view','Analytics');
+  expect(await stage.locator('canvas').evaluate((node,first)=>node===first,canvas)).toBe(true);
+  const coverage=page.getByRole('region',{name:'Coverage matrix'});
+  await expect(coverage.locator('[data-stat="unassigned"] dd')).toHaveText('16');
+  await expect(coverage.getByText('Awaiting pickup creation')).toBeVisible();
+  expect(await page.locator('footer code').textContent()).toBe(record);
+  await tab('Pickups').click();
+  await sim.getByRole('button',{name:/Create pickup for 16/}).click();
+  await sim.getByRole('button',{name:/^Claim as/}).click();
+  await sim.getByRole('button',{name:/Deliver second pickup/}).click();
+  await expect(sim.getByTestId('split-delivered')).toHaveText('16');
+  await page.getByRole('button',{name:/^Mark delivered as/}).click();
+  await expect(sim.getByTestId('split-delivered')).toHaveText('40');
+  await tab('Analytics').click();
+  await expect(coverage.locator('[data-stat="delivered"] dd')).toHaveText('40');
+  const replay=page.getByRole('region',{name:'Dispatch replay'});
+  const timeline=replay.getByRole('slider');
+  await timeline.press('End');
+  await expect(replay.getByText('40 requested · 40 assigned · 40 delivered')).toBeVisible();
+  await replay.getByRole('button',{name:'Previous event'}).click();
+  await expect(replay.getByText('40 requested · 40 assigned · 16 delivered')).toBeVisible();
+  await timeline.press('Home');
+  await expect(replay.getByText('24 requested · 0 assigned · 0 delivered')).toBeVisible();
+  await replay.getByRole('button',{name:'Play replay'}).click();
+  await expect(replay.getByText('Original claim accepted',{exact:true})).toBeVisible();
+  await tab('Planning').click();
+  await expect(page.getByTestId('planner-demand')).toHaveText('0');
+  await expect(page.getByTestId('planner-proposed')).toHaveText('0');
+});
+
+test('six-tab planning and analytics fit a narrow phone', async ({page})=>{
+  test.setTimeout(65_000);
+  await page.setViewportSize({width:360,height:800});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/?render=software');
+  const nav=page.getByRole('navigation',{name:'Main navigation'});
+  await expect(nav.getByRole('button')).toHaveCount(6);
+  for(const [tab,heading] of [['Planning','Schedule Desk'],['Analytics','Coverage matrix']]){
+    await nav.getByRole('button',{name:tab,exact:true}).click();
+    await expect(page.getByRole('heading',{name:heading,exact:true})).toBeVisible();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(360);
+  }
+});

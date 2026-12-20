@@ -1,0 +1,114 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: ColdNight Dispatch synthetic pickup demo
+
+Parameters:
+  UiOrigin:
+    Type: String
+    Default: http://127.0.0.1:5173
+    Description: Exact origin of the browser demo, including the scheme and port when applicable.
+
+Resources:
+  DispatchApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: $default
+      DefinitionBody:
+        openapi: '3.0.1'
+        info:
+          title: ColdNight Dispatch
+          version: '1.0'
+        paths: {}
+      CorsConfiguration:
+        AllowOrigins: [!Ref UiOrigin]
+        AllowHeaders: [authorization, content-type]
+        AllowMethods: [GET, POST, OPTIONS]
+        MaxAge: 300
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 40
+        ThrottlingRateLimit: 20
+
+  Pickups:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: id
+          KeyType: HASH
+      TimeToLiveSpecification:
+        AttributeName: expiresAt
+        Enabled: true
+
+  DispatchFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: backend/
+      Handler: dispatch.ApiHandler::handleRequest
+      Runtime: java21
+      MemorySize: 512
+      Timeout: 15
+      Environment:
+        Variables:
+          PICKUP_TABLE: !Ref Pickups
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:PutItem, dynamodb:GetItem, dynamodb:UpdateItem]
+              Resource: !GetAtt Pickups.Arn
+      Events:
+        NewPickup:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref DispatchApi
+            Path: /pickups
+            Method: POST
+        ReadPickup:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref DispatchApi
+            Path: /pickups/{id}
+            Method: GET
+        ClaimPickup:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref DispatchApi
+            Path: /pickups/{id}/claim
+            Method: POST
+        DeliverPickup:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref DispatchApi
+            Path: /pickups/{id}/deliver
+            Method: POST
+        RaiseDemand:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref DispatchApi
+            Path: /pickups/{id}/raise
+            Method: POST
+        SplitPickup:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref DispatchApi
+            Path: /pickups/{id}/split
+            Method: POST
+        ClaimExtra:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref DispatchApi
+            Path: /pickups/{id}/claim-extra
+            Method: POST
+        DeliverExtra:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref DispatchApi
+            Path: /pickups/{id}/deliver-extra
+            Method: POST
+
+Outputs:
+  ApiUrl:
+    Description: Regional API Gateway URL for the browser demo and verification
+    Value: !Sub https://${DispatchApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}

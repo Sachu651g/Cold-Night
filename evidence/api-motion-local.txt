@@ -1,0 +1,17 @@
+
+> coldnight-dispatch@1.0.0 test:api
+> node scripts/verify-api.mjs 10
+
+Target: http://127.0.0.1:8080 (Java + DynamoDB Local)
+#01 claims 200/409 | saved owner asha | loser 403 | winner 200 | DELIVERED after reload
+Isolation: prior record stayed DELIVERED, and its credential returned 403 on the new pickup.
+#02 claims 200/409 | saved owner kabir | loser 403 | winner 200 | DELIVERED after reload
+#03 claims 200/409 | saved owner asha | loser 403 | winner 200 | DELIVERED after reload
+#04 claims 200/409 | saved owner kabir | loser 403 | winner 200 | DELIVERED after reload
+#05 claims 200/409 | saved owner kabir | loser 403 | winner 200 | DELIVERED after reload
+#06 claims 200/409 | saved owner kabir | loser 403 | winner 200 | DELIVERED after reload
+#07 claims 200/409 | saved owner kabir | loser 403 | winner 200 | DELIVERED after reload
+#08 claims 200/409 | saved owner kabir | loser 403 | winner 200 | DELIVERED after reload
+#09 claims 200/409 | saved owner asha | loser 403 | winner 200 | DELIVERED after reload
+#10 claims 200/409 | saved owner kabir | loser 403 | winner 200 | DELIVERED after reload
+PASS 10/10 fresh pickups; each saved exactly one owner and allowed only that owner to deliver.

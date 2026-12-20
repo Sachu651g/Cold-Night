@@ -1,0 +1,8 @@
+Cedar Community Shelter: exactly one claim, independent split and deliveries, saved names and owners verified.
+Maple Relief Centre: exactly one claim, independent split and deliveries, saved names and owners verified.
+PASS: two different custom scenarios and field validation.
+Browser: the custom-scenario Playwright case passed (Cedar, Meera and Dev).
+The open preview independently showed one HTTP 200, one HTTP 409, the saved owner,
+40 assigned across both routes, and matching Demand Change and Collection Details surfaces.
+Default regression: 10/10 original backend races and 4/4 default supplemental flows passed.
+Environment: Java 21 + DynamoDB Local. No AWS cloud deployment was tested.

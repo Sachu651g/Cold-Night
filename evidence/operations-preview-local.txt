@@ -1,0 +1,7 @@
+Updated preview: same real 200/409 claim flow and confirmed persisted owner.
+After the request rose from 24 to 40, Planning proposed 16 blankets under the cutoff.
+A delayed-travel exercise left these same 16 uncovered without changing saved claims.
+Coverage and replay use saved timestamps and route ownership. UI verification reached
+the saved 40-delivered snapshot and the immediately prior 16-delivered frame.
+The 360px browser case passed with no horizontal overflow in Planning or Analytics.
+Java + DynamoDB Local. No AWS cloud deployment was performed.

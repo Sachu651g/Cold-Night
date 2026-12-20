@@ -1,0 +1,22 @@
+[Unit]
+Description=ColdNight Demo DynamoDB Local
+After=network.target
+
+[Service]
+User=coldnight
+Group=coldnight
+WorkingDirectory=/var/lib/coldnight
+ExecStart=/usr/bin/java -Xms64m -Xmx384m -Djava.library.path=/opt/coldnight/dynamodb/DynamoDBLocal_lib -jar /opt/coldnight/dynamodb/DynamoDBLocal.jar -sharedDb -dbPath /var/lib/coldnight -port 8000
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/coldnight
+IPAddressDeny=any
+IPAddressAllow=localhost
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

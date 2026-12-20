@@ -1,0 +1,13 @@
+
+> coldnight-dispatch@1.0.0 test:browser
+> playwright test
+
+
+Running 3 tests using 1 worker
+
+Browser saw actual 200/409, reloaded Kabir Sen, completed delivery, and created another pickup.
+  ✓  1 tests/dispatch.spec.js:3:1 › desktop shows real concurrent responses, persisted owner, delivery, and a fresh pickup (713ms)
+  ✓  2 tests/dispatch.spec.js:38:1 › mobile loads without horizontal overflow and displays both claim outcomes (338ms)
+  ✓  3 tests/dispatch.spec.js:50:1 › loading and network failure stay explicit and retry loads a real pickup (289ms)
+
+  3 passed (3.0s)

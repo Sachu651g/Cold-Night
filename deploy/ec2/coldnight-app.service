@@ -1,0 +1,23 @@
+[Unit]
+Description=ColdNight Dispatch instance app
+After=coldnight-dynamo.service
+Requires=coldnight-dynamo.service
+
+[Service]
+User=coldnight
+Group=coldnight
+Environment=PORT=8080
+Environment=DYNAMODB_LOCAL_URL=http://127.0.0.1:8000
+Environment=COLDNIGHT_UI_ROOT=/opt/coldnight/current/public
+ExecStart=/usr/bin/java -Xms64m -Xmx256m -cp /opt/coldnight/current/coldnight.jar dispatch.LocalServer
+Restart=on-failure
+RestartSec=4
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+IPAddressDeny=any
+IPAddressAllow=localhost
+
+[Install]
+WantedBy=multi-user.target

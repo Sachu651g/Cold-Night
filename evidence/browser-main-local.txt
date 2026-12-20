@@ -1,0 +1,22 @@
+
+> coldnight-dispatch@1.0.0 test:browser
+> playwright test --workers=1
+
+
+Running 12 tests using 1 worker
+
+  ✓   1 tests/claim-readback-recovery.spec.js:3:1 › claim results stay visible if read-back fails; retry verifies the saved owner (6.7s)
+Browser saw actual 200/409, reloaded Asha Rao, completed delivery, and created another pickup.
+  ✓   2 tests/dispatch.spec.js:3:1 › desktop shows real concurrent responses, persisted owner, delivery, and a fresh pickup (37.9s)
+  ✓   3 tests/dispatch.spec.js:41:1 › mobile loads without horizontal overflow and displays both claim outcomes (5.6s)
+  ✓   4 tests/dispatch.spec.js:53:1 › loading and network failure stay explicit and retry loads a real pickup (2.9s)
+  ✓   5 tests/dispatch.spec.js:71:1 › all four views use the same record and Activity exports saved events (2.8s)
+  ✓   6 tests/dispatch.spec.js:105:1 › the same WebGL stage moves between all four viewpoints, and orbit controls work (35.0s)
+  ✓   7 tests/dispatch.spec.js:134:1 › software rendering keeps the same 3D orbit controls without WebGL (10.9s)
+  ✓   8 tests/dispatch.spec.js:148:1 › desktop navigation animates all four layers; reduced motion removes transitions (10.5s)
+  ✓   9 tests/insights-reset.spec.js:3:1 › a new sample never inherits analytics from a delivered pickup (11.4s)
+  ✓  10 tests/navigation-in-flight.spec.js:3:1 › a pending claim survives a round trip through Activity (6.4s)
+  ✓  11 tests/split-dispatch.spec.js:3:1 › demand grows; real second route is assigned, verified, and delivered independently (17.5s)
+  ✓  12 tests/split-dispatch.spec.js:37:1 › split simulator is readable at mobile width and respects reduced motion (11.2s)
+
+  12 passed (2.7m)

@@ -1,0 +1,174 @@
+
+> coldnight-dispatch@1.0.0 test:browser
+> playwright test
+
+
+Running 6 tests using 1 worker
+
+  ✘  1 tests/dispatch.spec.js:3:1 › desktop shows real concurrent responses, persisted owner, delivery, and a fresh pickup (6.3s)
+  ✘  2 tests/dispatch.spec.js:40:1 › mobile loads without horizontal overflow and displays both claim outcomes (9.3s)
+  ✘  3 tests/dispatch.spec.js:52:1 › loading and network failure stay explicit and retry loads a real pickup (6.1s)
+  ✘  4 tests/dispatch.spec.js:70:1 › all four views use the same record and Activity exports saved events (7.6s)
+  ✘  5 tests/dispatch.spec.js:104:1 › the same WebGL stage moves between all four viewpoints, and orbit controls work (5.7s)
+  ✘  6 tests/dispatch.spec.js:132:1 › software rendering keeps the same 3D orbit controls without WebGL (5.6s)
+
+
+  1) tests/dispatch.spec.js:3:1 › desktop shows real concurrent responses, persisted owner, delivery, and a fresh pickup
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'Hearth House Shelter', exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: 'Hearth House Shelter', exact: true }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Hearth House Shelter', exact: true })
+        - waiting for "http://127.0.0.1:5173/" navigation to finish...
+        - navigated to "http://127.0.0.1:5173/"
+
+
+      4 |   await page.setViewportSize({ width: 1440, height: 900 });
+      5 |   await page.goto('/');
+    > 6 |   await expect(page.getByRole('heading', { name: 'Hearth House Shelter', exact:true })).toBeVisible();
+        |                                                                                         ^
+      7 |   await expect(page.getByText('24 winter blankets')).toBeVisible();
+      8 |   await expect(page.getByText('Pickup deadline')).toBeVisible();
+      9 |   const original = await page.locator('footer code').textContent();
+        at <local-checkout>:6:89
+
+    Error Context: test-results/dispatch-desktop-shows-rea-d1cbd-delivery-and-a-fresh-pickup/error-context.md
+
+  2) tests/dispatch.spec.js:40:1 › mobile loads without horizontal overflow and displays both claim outcomes
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'Hearth House Shelter', exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: 'Hearth House Shelter', exact: true }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Hearth House Shelter', exact: true })
+
+
+      41 |   await page.setViewportSize({ width: 390, height: 844 });
+      42 |   await page.goto('/');
+    > 43 |   await expect(page.getByRole('heading', { name: 'Hearth House Shelter', exact:true })).toBeVisible();
+         |                                                                                         ^
+      44 |   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+      45 |   await page.getByRole('button', { name: 'Run claim demo' }).click();
+      46 |   await expect(page.getByText('HTTP 200', { exact: true })).toBeVisible();
+        at <local-checkout>:43:89
+
+    Error Context: test-results/dispatch-mobile-loads-with-a3fd8-isplays-both-claim-outcomes/error-context.md
+
+  3) tests/dispatch.spec.js:52:1 › loading and network failure stay explicit and retry loads a real pickup
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'Hearth House Shelter', exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: 'Hearth House Shelter', exact: true }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Hearth House Shelter', exact: true })
+
+
+      65 |   await expect(page.getByRole('button', { name: 'Run claim demo' })).toHaveCount(0);
+      66 |   await page.getByRole('button', { name: 'Try loading a sample' }).click();
+    > 67 |   await expect(page.getByRole('heading', { name: 'Hearth House Shelter', exact:true })).toBeVisible();
+         |                                                                                         ^
+      68 | });
+      69 |
+      70 | test('all four views use the same record and Activity exports saved events', async ({ page }) => {
+        at <local-checkout>:67:89
+
+    Error Context: test-results/dispatch-loading-and-netwo-becb4-d-retry-loads-a-real-pickup/error-context.md
+
+  4) tests/dispatch.spec.js:70:1 › all four views use the same record and Activity exports saved events
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'Hearth House Shelter', exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: 'Hearth House Shelter', exact: true }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Hearth House Shelter', exact: true })
+
+
+      71 |   await page.emulateMedia({ reducedMotion: 'reduce' });
+      72 |   await page.goto('/');
+    > 73 |   await expect(page.getByRole('heading', { name: 'Hearth House Shelter', exact:true })).toBeVisible();
+         |                                                                                         ^
+      74 |   const code = await page.locator('footer code').textContent();
+      75 |   const nav = page.getByRole('navigation', {name: 'Main navigation'});
+      76 |   await nav.getByRole('button', { name: 'Pickups' }).click();
+        at <local-checkout>:73:89
+
+    Error Context: test-results/dispatch-all-four-views-us-7087c-tivity-exports-saved-events/error-context.md
+
+  5) tests/dispatch.spec.js:104:1 › the same WebGL stage moves between all four viewpoints, and orbit controls work
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator: locator('.winter-stage')
+    Expected: "webgl"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveAttribute" locator('.winter-stage') with timeout 5000ms
+      - waiting for locator('.winter-stage')
+
+
+      110 |   const viewport=stage.locator('.stage-viewport');
+      111 |   const canvas=stage.locator('canvas');
+    > 112 |   const nav=page.getByRole('navigation',{name:'Main navigation'});
+          |                       ^
+      113 |   await expect(stage).toHaveAttribute('data-renderer','webgl');
+      114 |   await expect(viewport).toHaveAttribute('data-camera-settled','true',{timeout:15000});
+      115 |   await canvas.evaluate(node=>{node.dataset.originalCanvas='yes'});
+        at <local-checkout>:112:23
+
+    Error Context: test-results/dispatch-the-same-WebGL-st-9ef9a-nts-and-orbit-controls-work/error-context.md
+
+  6) tests/dispatch.spec.js:132:1 › software rendering keeps the same 3D orbit controls without WebGL
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator: locator('.winter-stage')
+    Expected: "software"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveAttribute" locator('.winter-stage') with timeout 5000ms
+      - waiting for locator('.winter-stage')
+
+
+      133 | test('software rendering keeps the same 3D orbit controls without WebGL', async ({page})=>{
+      134 |   test.setTimeout(60_000);
+    > 135 |   await page.goto('/?render=software');
+          |                       ^
+      136 |   const stage=page.locator('.winter-stage'), canvas=stage.locator('canvas'), box=stage.locator('.stage-viewport');
+      137 |   await expect(stage).toHaveAttribute('data-renderer','software');
+      138 |   await expect(box).toHaveAttribute('data-camera-settled','true',{timeout:15000});
+        at <local-checkout>:135:23
+
+    Error Context: test-results/dispatch-software-renderin-f199d-rbit-controls-without-WebGL/error-context.md
+
+  6 failed
+    tests/dispatch.spec.js:3:1 › desktop shows real concurrent responses, persisted owner, delivery, and a fresh pickup
+    tests/dispatch.spec.js:40:1 › mobile loads without horizontal overflow and displays both claim outcomes
+    tests/dispatch.spec.js:52:1 › loading and network failure stay explicit and retry loads a real pickup
+    tests/dispatch.spec.js:70:1 › all four views use the same record and Activity exports saved events
+    tests/dispatch.spec.js:104:1 › the same WebGL stage moves between all four viewpoints, and orbit controls work
+    tests/dispatch.spec.js:132:1 › software rendering keeps the same 3D orbit controls without WebGL

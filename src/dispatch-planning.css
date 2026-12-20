@@ -1,0 +1,38 @@
+.dp-workbench{display:grid;gap:1rem;margin:1.15rem 0 1.65rem;min-width:0;scroll-margin-top:7rem}
+.dp-top{display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);gap:1rem;align-items:start}
+.dp-panel{padding:clamp(15px,2.6vw,31px);min-width:0;border:1px solid var(--edge);border-radius:14px;background:var(--surface-panel);box-shadow:0 15px 38px #030d0740;scroll-margin-top:7rem}
+.dp-panel h2{font:600 clamp(25px,3.15vw,46px)/1.04 var(--display);letter-spacing:-.04em;margin:.17em 0 .3em}
+.dp-panel p{font-size:14px;line-height:1.55;color:var(--muted);margin:0 0 12px}
+.dp-panel .eyebrow{font:600 10px/1.35 var(--mono);letter-spacing:.09em;margin:0}
+.dp-panel label{display:grid;gap:5px;font-size:12px;font-weight:700;color:var(--ink);min-width:0}
+.dp-panel form{display:grid;gap:9px}.dp-panel form .primary{justify-self:start}
+.dp-panel :is(input,select,textarea){background:var(--surface-inset);color:var(--ink);min-width:0;width:100%;border:1px solid #789a86a0;border-radius:6px;padding:7px 9px;font:500 13px var(--sans);color-scheme:dark;min-height:38px}
+.dp-panel textarea{resize:vertical;line-height:1.55}
+.dp-chips{display:flex;flex-wrap:wrap;gap:6px}.dp-chips button{min-height:32px;font-size:11px;padding:6px 9px}
+.dp-advice{margin-top:13px;padding:12px;background:var(--surface-inset);border-left:3px solid #8cb398;border-radius:4px}.dp-advice p{margin:5px 0 9px}
+.dp-advice small,.dp-footnote{color:var(--muted)}
+.dp-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.dp-metrics div,.dp-scenarios div{min-width:0;border:1px solid var(--edge);border-radius:8px;background:var(--surface-metric);padding:10px}
+.dp-metrics span,.dp-scenarios span,.dp-scale,.dp-leg-label span,.dp-tag{font:600 10px/1.35 var(--mono);color:var(--muted)}
+.dp-metrics strong,.dp-scenarios strong{display:block;font-size:clamp(25px,3vw,42px);font-variant-numeric:tabular-nums;line-height:1.04;margin:5px 0}
+.dp-workbench [data-warn="true"] strong{color:#f5c181}
+.dp-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;align-items:end}
+.dp-people{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.dp-people fieldset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;min-width:0;border:1px solid var(--edge);border-radius:7px;padding:9px;background:var(--surface-inset)}
+.dp-people fieldset:disabled{opacity:.65}.dp-people legend{padding:0 4px;color:var(--ink);font-size:11px;overflow-wrap:anywhere}
+.dp-trace{background:var(--surface-canvas);border:1px solid var(--edge);border-radius:9px;padding:13px;min-width:0}
+.dp-scale,.dp-leg-label{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px}
+.dp-trace p{margin:.5rem 0 0}.dp-leg{margin-top:11px}.dp-leg-label strong{font-size:12px}
+.dp-lane{height:11px;border-radius:5px;position:relative;margin-top:5px;border:1px solid #54736855;background:repeating-linear-gradient(90deg,#36554955 0,#36554955 1px,transparent 1px,transparent 10%)}
+.dp-lane i{position:absolute;height:100%;left:var(--lead);width:var(--leg);border-radius:4px;background:#a9c7a4;box-shadow:0 4px 0 #446753;transition:left .45s,width .45s}
+.dp-leg:nth-child(3) .dp-lane i{background:#afd0cf;box-shadow:0 4px 0 #426963}
+.dp-panel .dp-footnote{font-size:11px;margin-top:9px;margin-bottom:0}
+.dp-risk-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.dp-tag{border:1px solid #cc9a655f;border-radius:99px;padding:7px 9px;color:#ffd2a1;white-space:nowrap}
+.dp-risk-controls{max-width:730px}
+.dp-risk-controls button{justify-self:start}
+.dp-drill-result{margin-top:12px;background:var(--surface-inset);border:1px solid var(--edge);border-radius:8px;padding:12px}
+.dp-scenarios{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dp-scenarios small{color:var(--muted)}.dp-drill-result p{margin:9px 0 0}
+@media(max-width:880px){.dp-top{grid-template-columns:1fr}}
+@media(max-width:540px){.dp-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.dp-risk-head{flex-wrap:wrap}.dp-people fieldset{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.dp-lane i{transition:none}}

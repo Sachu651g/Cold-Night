@@ -1,0 +1,50 @@
+import {test,expect} from '@playwright/test';
+
+test('demand grows; real second route is assigned, verified, and delivered independently',async ({page})=>{
+  page.on('pageerror', e=>console.error('APP ERROR',e.stack));
+  await page.goto('/?render=software');
+  await page.getByRole('button',{name:'Run claim demo'}).click();
+  await expect(page.getByRole('button',{name:/^Mark delivered as/})).toBeEnabled();
+  await page.getByRole('navigation').getByRole('button',{name:'Pickups'}).click();
+  const sim=page.getByRole('region',{name:'Demand change'});
+  const count=name=>sim.getByTestId('split-'+name);
+  await expect(count('requested')).toHaveText('24');
+  await expect(count('assigned-total')).toHaveText('24');
+  await sim.getByRole('button',{name:/Raise shelter demand/}).click();
+  await expect(count('requested')).toHaveText('40');
+  await expect(count('unassigned')).toHaveText('16');
+  await expect(sim.locator('.sd-route.sd-extra.sd-open')).toBeVisible();
+  await sim.getByRole('button',{name:/Create pickup for 16/}).click();
+  await sim.getByRole('button',{name:/^Claim as/}).click();
+  await expect(count('assigned-total')).toHaveText('40');
+  await expect(count('unassigned')).toHaveText('0');
+  await expect(count('delivered')).toHaveText('0');
+  if (process.env.COLDNIGHT_SPLIT_CAPTURE) await sim.screenshot({path:process.env.COLDNIGHT_SPLIT_CAPTURE+'/split-preview.png',animations:'disabled'});
+  await expect(sim.locator('.sd-route.sd-extra.sd-assigned')).toBeVisible();
+  await sim.getByRole('button',{name:'Verify saved state'}).click();
+  await sim.getByRole('button',{name:/Deliver second pickup/}).click();
+  await expect(count('delivered')).toHaveText('16');
+  await page.getByRole('button',{name:/^Mark delivered as/}).click();
+  await expect(count('delivered')).toHaveText('40');
+  await expect(sim.getByText('All requested blankets were delivered.')).toBeVisible();
+  await page.getByRole('button',{name:'New sample'}).click();
+  await expect(page.getByRole('button',{name:'Run claim demo'})).toBeEnabled();
+  await page.getByRole('navigation').getByRole('button',{name:'Pickups'}).click();
+  await expect(count('requested')).toHaveText('24');
+  await expect(sim.getByRole('button',{name:/Raise shelter demand/})).toBeDisabled();
+});
+
+test('split simulator is readable at mobile width and respects reduced motion',async ({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  page.on('pageerror', e=>console.error('APP ERROR',e.stack));
+  await page.goto('/?render=software');
+  await page.getByRole('button',{name:'Run claim demo'}).click();
+  await expect(page.getByRole('button',{name:/^Mark delivered as/})).toBeEnabled();
+  await page.getByRole('navigation').getByRole('button',{name:'Pickups'}).click();
+  const sim=page.getByRole('region',{name:'Demand change'});
+  await sim.getByRole('button',{name:/Raise shelter demand/}).click();
+  await expect(sim.getByTestId('split-unassigned')).toHaveText('16');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(390);
+  expect(await sim.locator('.sd-route.sd-extra .sd-route-core').evaluate(el=>getComputedStyle(el).animationName)).toBe('none');
+});

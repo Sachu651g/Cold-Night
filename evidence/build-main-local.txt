@@ -1,0 +1,3 @@
+Clean install and frontend build: npm ci, Vite prod build, 36 modules, success. Large Three.js chunk warning only.
+Java 21 clean Maven package: BUILD SUCCESS. Lambda fat JAR compiled and tested with DynamoDB Local.
+No AWS deployment or Windows test in this run.

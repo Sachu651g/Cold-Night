@@ -1,0 +1,5 @@
+# ColdNight Dispatch — Insights
+
+Claim Test measures the two browser requests on one elapsed-time axis and the subsequent GET request. The trace covers the current run, does not claim server-only latency, and clears with a fresh sample. Activity uses only server-recorded timestamps for opening, claim, and delivery, with a relative split once both phases exist. No cross-pickup statistics or new calls, and no backend, deployment template, or API-client changes. The motion design and four tabs are retained.
+
+Verified in the live Java/DynamoDB Local preview: no timings on an unclaimed pickup, real 200/409 claim pair and 200 GET with measured browser durations, claim-only timing after claim, owner still verified after reload, recorded delivery, and all three lifecycle durations shown after delivery. Example trace: 611 ms and 623 ms, verification GET 118 ms; these are one local run, not benchmarks. The seven timestamp/format assertions passed. A separate overlap test is included for running on the recording computer; the full automated browser suite was not rerun.

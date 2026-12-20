@@ -1,0 +1,24 @@
+EC2 production mode verified on local Linux with Java 21 and the checksum-verified DynamoDB Local download. No EC2 instance was created; systemd startup and SSH forwarding require testing on the actual instance.
+PASS: compiled assets, same-origin /api create and read, and instance header checks.
+Target: http://127.0.0.1:18480/api (Java + DynamoDB Local)
+#01 claims 200/409 | saved owner kabir | loser 403 | winner 200 | DELIVERED after reload
+Isolation: prior record stayed DELIVERED, and its credential returned 403 on the new pickup.
+#02 claims 200/409 | saved owner kabir | loser 403 | winner 200 | DELIVERED after reload
+#03 claims 200/409 | saved owner kabir | loser 403 | winner 200 | DELIVERED after reload
+#04 claims 200/409 | saved owner asha | loser 403 | winner 200 | DELIVERED after reload
+#05 claims 200/409 | saved owner kabir | loser 403 | winner 200 | DELIVERED after reload
+#06 claims 200/409 | saved owner asha | loser 403 | winner 200 | DELIVERED after reload
+#07 claims 200/409 | saved owner asha | loser 403 | winner 200 | DELIVERED after reload
+#08 claims 200/409 | saved owner kabir | loser 403 | winner 200 | DELIVERED after reload
+#09 claims 200/409 | saved owner asha | loser 403 | winner 200 | DELIVERED after reload
+#10 claims 200/409 | saved owner kabir | loser 403 | winner 200 | DELIVERED after reload
+PASS 10/10 fresh pickups; each saved exactly one owner and allowed only that owner to deliver.
+#1 original 24 kept; duplicate split 409; second owner delivered independently; 40 delivered verified
+#2 original 24 kept; duplicate split 409; second owner delivered independently; 40 delivered verified
+#3 original 24 kept; duplicate split 409; second owner delivered independently; 40 delivered verified
+#4 original 24 kept; duplicate split 409; second owner delivered independently; 40 delivered verified
+Cedar Community Shelter: exactly one claim, independent split and deliveries, saved names and owners verified.
+Maple Relief Centre: exactly one claim, independent split and deliveries, saved names and owners verified.
+PASS: two different custom scenarios and field validation.
+PASS: same pickup survived restarting both services.
+PASS: EC2 production-mode browser test, real 200/409, saved winner, both newer tabs.
