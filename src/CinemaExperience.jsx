@@ -6,6 +6,7 @@ import { dispatchCoverage, dispatchReplay } from './DispatchIntelligence.jsx';
 import { buildSchedule, classifyNote } from './dispatchPlanning.js';
 import { SplitDispatch } from './SplitDispatch.jsx';
 import { ScenarioForm } from './ScenarioForm.jsx';
+import { InventoryBoard } from './InventoryBoard.jsx';
 import './cinema.css';
 
 const dateTimeIST = new Intl.DateTimeFormat('en-IN', {
@@ -496,6 +497,8 @@ export function CinemaExperience({
   onExitPreview,
 }) {
   const [introActive, setIntroActive] = useState(true);
+  const [pickupMode, setPickupMode] = useState('classic');
+  const [invSim, setInvSim] = useState(null);
   const [delayHighlight, setDelayHighlight] = useState(false);
   const [replayState, setReplayState] = useState(null);
   const chapter = chapters.indexOf(view);
@@ -511,7 +514,13 @@ export function CinemaExperience({
     return () => clearTimeout(timer);
   }, [introActive]);
 
-  const activeShotKey = introActive ? 'Intro' : view;
+  const activeShotKey = introActive
+    ? 'Intro'
+    : invSim?.kind === 'deliver'
+      ? 'Activity'
+      : invSim?.kind === 'claim' || invSim?.kind === 'reject'
+        ? 'Claim Test'
+        : view;
   const activeShot = CINEMA_SHOTS[activeShotKey] ?? CINEMA_SHOTS.Overview;
 
   const verified = !!(
@@ -559,6 +568,14 @@ export function CinemaExperience({
     </button>
   );
 
+  const simOutcomes = invSim?.kind === 'claim'
+    ? [{ status: 200 }, { status: 409 }]
+    : invSim?.kind === 'reject'
+      ? [{ status: 409 }, { status: 409 }]
+      : outcomes;
+  const simVerified = verified || invSim?.kind === 'claim' || invSim?.kind === 'deliver';
+  const simDelivered = pickup?.status === 'DELIVERED' || invSim?.kind === 'deliver';
+
   return (
     <main className={`cinema-shell ${introActive ? 'intro-on' : 'intro-done'}`} data-chapter={chapter} data-view={view}>
       {/* Persistent full-bleed 3D world */}
@@ -566,9 +583,9 @@ export function CinemaExperience({
         <CinemaStage
           shotKey={activeShotKey}
           run={operation === 'claim'}
-          outcomes={outcomes}
-          verified={verified}
-          delivered={pickup?.status === 'DELIVERED'}
+          outcomes={simOutcomes}
+          verified={simVerified}
+          delivered={simDelivered}
           hasExtra={!!pickup?.extra?.openedAt}
           delayHighlight={delayHighlight}
           focusTarget={focusTarget}
@@ -718,14 +735,22 @@ export function CinemaExperience({
                 </div>
                 {error && <p role="alert" className="cx-error">{error}</p>}
                 <div className="cx-inline-embed">
-                  <SplitDispatch
-                    pickup={pickup}
-                    volunteers={sample.volunteers}
-                    pending={operation}
-                    canOperate={!!sample.coordinator}
-                    onAction={splitAction}
-                    onReload={reload}
-                  />
+                  <div className="inv-mode-toggle" role="group" aria-label="Pickups scenario mode">
+                    <button type="button" className={pickupMode === 'classic' ? 'active' : ''} onClick={() => setPickupMode('classic')}>24 → 40 blanket demo</button>
+                    <button type="button" className={pickupMode === 'inventory' ? 'active' : ''} onClick={() => setPickupMode('inventory')}>Multi-item inventory</button>
+                  </div>
+                  {pickupMode === 'inventory' ? (
+                    <InventoryBoard initialVolunteers={sample?.volunteers} onSimChange={setInvSim} />
+                  ) : (
+                    <SplitDispatch
+                      pickup={pickup}
+                      volunteers={sample.volunteers}
+                      pending={operation}
+                      canOperate={!!sample.coordinator}
+                      onAction={splitAction}
+                      onReload={reload}
+                    />
+                  )}
                 </div>
               </section>
             )}

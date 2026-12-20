@@ -33,7 +33,7 @@ public final class LocalServer {
             // A developer can keep the same local table across API restarts.
         }
 
-        var handler = new ApiHandler(new DispatchStore(db, table));
+        var handler = new ApiHandler(db, table);
         var server = HttpServer.create(new InetSocketAddress("127.0.0.1", port), 0);
         server.setExecutor(Executors.newVirtualThreadPerTaskExecutor());
         String uiRoot = System.getenv("COLDNIGHT_UI_ROOT");

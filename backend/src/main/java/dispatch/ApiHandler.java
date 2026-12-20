@@ -16,13 +16,26 @@ public final class ApiHandler implements RequestHandler<APIGatewayV2HTTPEvent, A
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final Pattern ROUTE = Pattern.compile("/pickups/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(?:/(claim|deliver|raise|split|claim-extra|deliver-extra))?");
     private static final Pattern TOKEN = Pattern.compile("Bearer ([A-Za-z0-9_-]{43})");
+    private static final Pattern INV_BOARD = Pattern.compile("/inventory/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})");
+    private static final Pattern INV_PICKUPS = Pattern.compile("/inventory/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})/pickups");
+    private static final Pattern INV_PICKUP_ACTION = Pattern.compile("/inventory/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})/pickups/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})/(claim|deliver)");
+    private static final Pattern INV_SHELTER_ACTION = Pattern.compile("/inventory/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})/shelters/([a-z0-9-]+)/(target|supplemental)");
     private final DispatchStore store;
+    private final InventoryStore inventory;
 
     public ApiHandler() {
-        this(new DispatchStore(DynamoDbClient.create(), System.getenv("PICKUP_TABLE")));
+        this(DynamoDbClient.create(), System.getenv("PICKUP_TABLE"));
     }
 
-    ApiHandler(DispatchStore store) { this.store = store; }
+    ApiHandler(DynamoDbClient db, String table) {
+        this.store = new DispatchStore(db, table);
+        this.inventory = new InventoryStore(db, table);
+    }
+
+    ApiHandler(DispatchStore store) {
+        this.store = store;
+        this.inventory = null;
+    }
 
     @Override
     public APIGatewayV2HTTPResponse handleRequest(APIGatewayV2HTTPEvent event, Context context) {
@@ -37,6 +50,7 @@ public final class ApiHandler implements RequestHandler<APIGatewayV2HTTPEvent, A
     }
 
     private APIGatewayV2HTTPResponse handle(String method, String path, Map<String, String> headers, String body) {
+        if (path.startsWith("/inventory")) return handleInventory(method, path, headers, body);
         if (method.equals("POST") && path.equals("/pickups")) return create(body);
         var route = ROUTE.matcher(path);
         if (!route.matches()) return error(404, "Pickup route not found.");
@@ -74,6 +88,80 @@ public final class ApiHandler implements RequestHandler<APIGatewayV2HTTPEvent, A
                 : deliver ? "Pickup is no longer awaiting delivery." : "Pickup is no longer open for claims."));
             default -> throw new IllegalStateException("Unexpected transition status");
         };
+    }
+
+    private APIGatewayV2HTTPResponse handleInventory(String method, String path, Map<String, String> headers, String body) {
+        if (inventory == null) return error(503, "Inventory storage is unavailable.");
+        if (method.equals("POST") && path.equals("/inventory")) {
+            if (body == null || body.isBlank()) return json(201, inventory.createBoard());
+            try {
+                JsonNode fields = JSON.readTree(body);
+                String nameA = fields.path("volunteerA").isTextual() ? fields.path("volunteerA").asText().strip() : "";
+                String nameB = fields.path("volunteerB").isTextual() ? fields.path("volunteerB").asText().strip() : "";
+                if (!nameA.isEmpty() && !nameB.isEmpty()) {
+                    if (nameA.length() > 40 || nameB.length() > 40) return error(400, "Volunteer names must be 40 characters or fewer.");
+                    if (nameA.equalsIgnoreCase(nameB)) return error(400, "Use two different volunteer names.");
+                    return json(201, inventory.createBoard(nameA, nameB));
+                }
+            } catch (JsonProcessingException failure) {
+                return error(400, "Invalid request JSON.");
+            }
+            return json(201, inventory.createBoard());
+        }
+        var boardMatch = INV_BOARD.matcher(path);
+        if (boardMatch.matches()) {
+            if (!method.equals("GET")) return error(405, "Method not allowed.");
+            var board = inventory.getBoard(boardMatch.group(1));
+            return board == null ? error(404, "Inventory board not found or expired.") : json(200, board);
+        }
+        String authorization = headers == null ? "" : headers.entrySet().stream()
+            .filter(header -> header.getKey().equalsIgnoreCase("authorization"))
+            .map(Map.Entry::getValue).findFirst().orElse("");
+        var token = TOKEN.matcher(authorization);
+        if (!token.matches()) return error(401, "A demo credential is required.");
+        JsonNode jsonBody;
+        try {
+            jsonBody = body == null || body.isBlank() ? JSON.createObjectNode() : JSON.readTree(body);
+        } catch (JsonProcessingException failure) {
+            return error(400, "Invalid request JSON.");
+        }
+        String actor = jsonBody.path("volunteer").asText("");
+        var createPk = INV_PICKUPS.matcher(path);
+        if (createPk.matches()) {
+            if (!method.equals("POST")) return error(405, "Method not allowed.");
+            var out = inventory.createPickup(
+                createPk.group(1), actor, token.group(1),
+                jsonBody.path("collectionPointId").asText(""),
+                jsonBody.path("shelterId").asText(""),
+                jsonBody.path("blankets").asInt(-1),
+                jsonBody.path("jackets").asInt(-1)
+            );
+            return json(out.http(), out.body());
+        }
+        var pkAction = INV_PICKUP_ACTION.matcher(path);
+        if (pkAction.matches()) {
+            if (!method.equals("POST")) return error(405, "Method not allowed.");
+            var out = pkAction.group(3).equals("claim")
+                ? inventory.claimPickup(pkAction.group(1), pkAction.group(2), actor, token.group(1))
+                : inventory.deliverPickup(pkAction.group(1), pkAction.group(2), actor, token.group(1));
+            return json(out.http(), out.body());
+        }
+        var shAction = INV_SHELTER_ACTION.matcher(path);
+        if (shAction.matches()) {
+            if (!method.equals("POST")) return error(405, "Method not allowed.");
+            var out = shAction.group(3).equals("target")
+                ? inventory.updateShelterTarget(
+                    shAction.group(1), shAction.group(2), actor, token.group(1),
+                    jsonBody.path("blankets").asInt(-1),
+                    jsonBody.path("jackets").asInt(-1)
+                )
+                : inventory.createSupplemental(
+                    shAction.group(1), shAction.group(2), actor, token.group(1),
+                    jsonBody.path("collectionPointId").asText("")
+                );
+            return json(out.http(), out.body());
+        }
+        return error(404, "Inventory route not found.");
     }
 
     private APIGatewayV2HTTPResponse create(String body) {

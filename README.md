@@ -147,3 +147,20 @@ See [EC2 deployment](deploy/ec2/README.md) for one-instance hosting with a priva
 ## Deploy Frontend with AWS Amplify
 
 This repo includes [amplify.yml](amplify.yml) and `src/amplifyConfig.js` (`aws-amplify`) to match the **Amplify + Lambda + DynamoDB** stack. See [AMPLIFY.md](AMPLIFY.md) for connecting `Sachu651g/Cold-Night` (`main`) to AWS Amplify Hosting and linking it to your deployed API Gateway endpoint.
+
+## Multi-item inventory mode (Blankets + Jackets)
+
+Inside the **Pickups** tab, switch from **24 → 40 blanket demo** to **Multi-item inventory (blankets + jackets)** to keep the original demo intact while running the expanded Blanket Run scenario:
+
+- **3 collection points** (`North Campus Desk` 24B/12J, `Library Loading Bay` 18B/14J, `East Gym Annex` 16B/10J) and **2 shelters** (`Hearth House Shelter` 16B/8J, `Maple Commons Shelter` 12B/6J) backed by DynamoDB in the same table (`InventoryStore.java` + `/inventory` routes).
+- **Atomic mixed claims:** claiming a pickup uses one DynamoDB `TransactWriteItems` call that reserves both blanket and jacket counts and saves the owner together. If either item is short or the pickup is already claimed, HTTP 409 aborts the entire transaction without changing either stock count or ownership.
+- **Winner-only delivery:** only the claiming volunteer can deliver (non-owner gets HTTP 403), and delivery never deducts stock a second time.
+- **Mid-route target edits:** raising a shelter's targets computes the exact shortfall and offers one conditional supplemental pickup (duplicate clicks return HTTP 409). Lowering targets below assigned displays the surplus for coordinator review without cancelling existing pickups or returning stock.
+- **3D schematic simulation:** `InventoryScene3D.jsx` renders all 3 collection points (with live blanket/jacket stack heights), both shelters (coverage glow beacons), and animated routes (`OPEN`, `CLAIMED`, `DELIVERED`) directly from persisted backend state.
+
+Run the real backend inventory verification suite while the local Java API is listening:
+
+```powershell
+$env:API_URL = 'http://127.0.0.1:8080'
+node scripts/verify-inventory.mjs
+```

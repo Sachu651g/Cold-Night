@@ -12,6 +12,7 @@ import { ScenarioForm } from './ScenarioForm.jsx';
 import { DispatchPlanner } from './DispatchPlanner.jsx';
 import { DispatchIntelligence } from './DispatchIntelligence.jsx';
 import { CinemaExperience } from './CinemaExperience.jsx';
+import { InventoryBoard } from './InventoryBoard.jsx';
 
 const dateFormat = new Intl.DateTimeFormat('en-IN', {
   timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit',
@@ -83,13 +84,18 @@ function ClaimResponses({ volunteers, outcomes, operation, pickup, confirmed, ow
 function App() {
   const [previewMode, setPreviewMode] = useState(() => {
     const param = new URLSearchParams(location.search).get('preview');
-    if (param === '1') return true;
     if (param === '0') return false;
-    try { return localStorage.getItem('coldnight.preview') === 'cinema'; } catch { return false; }
+    if (param === '1') return true;
+    try { return localStorage.getItem('coldnight.preview') !== 'classic'; } catch { return true; }
   });
   function togglePreview(next) {
     setPreviewMode(next);
     try { localStorage.setItem('coldnight.preview', next ? 'cinema' : 'classic'); } catch {}
+    if (location.search.includes('preview=')) {
+      const url = new URL(location.href);
+      url.searchParams.delete('preview');
+      history.replaceState(null, '', url.pathname + url.search + url.hash);
+    }
   }
   const [view, setView] = useState('Overview');
   const [direction, setDirection] = useState(1);
@@ -108,6 +114,7 @@ function App() {
   const [confirmed, setConfirmed] = useState(false);
   const [scenarioOpen, setScenarioOpen] = useState(false);
   const [scenarioError, setScenarioError] = useState('');
+  const [pickupMode, setPickupMode] = useState('classic');
 
   async function create(signal, payload) {
     setOperation('create');
@@ -131,6 +138,13 @@ function App() {
     }
   }
 
+  useEffect(() => {
+    if (location.search.includes('preview=')) {
+      const url = new URL(location.href);
+      url.searchParams.delete('preview');
+      history.replaceState(null, '', url.pathname + url.search + url.hash);
+    }
+  }, []);
   useEffect(() => {
     if (!connection.ready) return;
     const controller = new AbortController();
@@ -400,11 +414,17 @@ function App() {
         {view==='Claim Test' && <div className="trace-evidence"><ClaimTrace volunteers={sample.volunteers} outcomes={outcomes} trace={trace} /></div>}
         {view!=='Claim Test' && <div key={view} className="chapter-evidence" data-motion="chapter-evidence">
           {view==='Overview' && <Activity pickup={pickup} owner={owner} />}
-          {view==='Pickups' && <>{error && <p className="feedback" role="alert">{error}</p>}<SplitDispatch pickup={pickup} volunteers={sample.volunteers} pending={operation} canOperate={!!sample.coordinator} onAction={splitAction} onReload={reload}/><section className="record pickup-ledger" aria-labelledby="manifest-title">
-            <div><p className="eyebrow">PICKUP MANIFEST / FICTIONAL SAMPLE</p><h2 id="manifest-title">Collection details</h2></div>
-            <dl><div><dt>Blankets requested</dt><dd>{pickup.blankets}</dd></div><div><dt>Pickup status</dt><dd>{pickup.status}</dd></div>
-              <div><dt>Recorded owner</dt><dd>{owner?.name ?? 'Not claimed'}</dd></div></dl>
-          </section></>}
+          {view==='Pickups' && <>
+            <div className="inv-mode-toggle" role="group" aria-label="Pickups scenario mode">
+              <button type="button" className={pickupMode==='classic'?'active':''} onClick={()=>setPickupMode('classic')}>24 → 40 blanket demo</button>
+              <button type="button" className={pickupMode==='inventory'?'active':''} onClick={()=>setPickupMode('inventory')}>Multi-item inventory (blankets + jackets)</button>
+            </div>
+            {pickupMode==='inventory' ? <InventoryBoard initialVolunteers={sample?.volunteers} /> : <>{error && <p className="feedback" role="alert">{error}</p>}<SplitDispatch pickup={pickup} volunteers={sample.volunteers} pending={operation} canOperate={!!sample.coordinator} onAction={splitAction} onReload={reload}/><section className="record pickup-ledger" aria-labelledby="manifest-title">
+              <div><p className="eyebrow">PICKUP MANIFEST / FICTIONAL SAMPLE</p><h2 id="manifest-title">Collection details</h2></div>
+              <dl><div><dt>Blankets requested</dt><dd>{pickup.blankets}</dd></div><div><dt>Pickup status</dt><dd>{pickup.status}</dd></div>
+                <div><dt>Recorded owner</dt><dd>{owner?.name ?? 'Not claimed'}</dd></div></dl>
+            </section></>}
+          </>}
           {view==='Activity' && <div className="activity-layout"><Activity pickup={pickup} owner={owner} /><DispatchInsights pickup={pickup} /></div>}
           {view==='Planning' && <DispatchPlanner key={pickup.id} pickup={pickup} volunteers={sample.volunteers} onAnalytics={()=>navigate('Analytics')}/>}
           {view==='Analytics' && <div id="dispatch-intelligence" style={{scrollMarginTop:'7rem'}}><DispatchIntelligence key={pickup.id} pickup={pickup} volunteers={sample.volunteers}/></div>}
