@@ -143,3 +143,7 @@ inbox. The quantity example remains 24 → 40 and the map is schematic, not a li
 The two new tabs share the six-view 3D scene and the same color palette as the core workflow. Run `node scripts/verify-planning.mjs` for planner checks or see `SUBMISSION.md` for the timed recording.
 
 See [EC2 deployment](deploy/ec2/README.md) for one-instance hosting with a private SSH tunnel.
+
+## Deploy Frontend with AWS Amplify
+
+This repo includes [amplify.yml](amplify.yml) and `src/amplifyConfig.js` (`aws-amplify`) to match the **Amplify + Lambda + DynamoDB** stack. See [AMPLIFY.md](AMPLIFY.md) for connecting `Sachu651g/Cold-Night` (`main`) to AWS Amplify Hosting and linking it to your deployed API Gateway endpoint.

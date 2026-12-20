@@ -1,12 +1,19 @@
+import { amplifyStatus, configureAmplify } from './amplifyConfig.js';
+
 const mode = import.meta.env.VITE_API_MODE;
 const configuredUrl = import.meta.env.VITE_API_URL;
 const local = mode === 'local' && import.meta.env.DEV;
 const ec2 = mode === 'ec2';
 const cloud = mode === 'aws' && /^https:\/\/[a-z0-9]+\.execute-api\.[a-z0-9-]+\.amazonaws\.com\/?$/.test(configuredUrl ?? '');
 
+if (cloud) {
+  configureAmplify();
+}
+
 export const connection = {
   ready: local || cloud || ec2,
   label: local ? 'DynamoDB Local' : cloud ? 'AWS API Gateway' : ec2 ? 'Instance service · DynamoDB Local' : 'API not configured',
+  amplify: amplifyStatus,
 };
 
 const base = local ? '/local-api' : ec2 ? '/api' : configuredUrl?.replace(/\/$/, '');

@@ -11,6 +11,7 @@ import { SplitDispatch } from './SplitDispatch.jsx';
 import { ScenarioForm } from './ScenarioForm.jsx';
 import { DispatchPlanner } from './DispatchPlanner.jsx';
 import { DispatchIntelligence } from './DispatchIntelligence.jsx';
+import { CinemaExperience } from './CinemaExperience.jsx';
 
 const dateFormat = new Intl.DateTimeFormat('en-IN', {
   timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit',
@@ -80,6 +81,16 @@ function ClaimResponses({ volunteers, outcomes, operation, pickup, confirmed, ow
 }
 
 function App() {
+  const [previewMode, setPreviewMode] = useState(() => {
+    const param = new URLSearchParams(location.search).get('preview');
+    if (param === '1') return true;
+    if (param === '0') return false;
+    try { return localStorage.getItem('coldnight.preview') === 'cinema'; } catch { return false; }
+  });
+  function togglePreview(next) {
+    setPreviewMode(next);
+    try { localStorage.setItem('coldnight.preview', next ? 'cinema' : 'classic'); } catch {}
+  }
   const [view, setView] = useState('Overview');
   const [direction, setDirection] = useState(1);
   const chapter = chapters.indexOf(view);
@@ -255,6 +266,34 @@ function App() {
     const link = document.createElement('a'); link.href=url; link.download='coldnight-activity.csv'; link.click();
     setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
+  if (previewMode) {
+    return (
+      <CinemaExperience
+        view={view}
+        navigate={navigate}
+        connection={connection}
+        pickup={pickup}
+        sample={sample}
+        owner={owner}
+        outcomes={outcomes}
+        trace={trace}
+        operation={operation}
+        error={error}
+        confirmed={confirmed}
+        scenarioOpen={scenarioOpen}
+        setScenarioOpen={setScenarioOpen}
+        scenarioError={scenarioError}
+        setScenarioError={setScenarioError}
+        create={create}
+        reload={reload}
+        race={race}
+        deliver={deliver}
+        splitAction={splitAction}
+        exportActivity={exportActivity}
+        onExitPreview={() => togglePreview(false)}
+      />
+    );
+  }
   return (
     <main className="dispatch-shell" data-chapter={chapter} style={{'--chapter':chapter,'--dir':direction,'--chapters':chapters.length}}>
       <ChapterBackdrop chapter={chapter} />
@@ -268,6 +307,7 @@ function App() {
             {chapters.map((tab,i) =>
               <button key={tab} aria-current={tab===view?'page':undefined} onClick={() => navigate(tab)}><span aria-hidden="true">0{i+1}</span>{tab}</button>)}
           </nav>
+          <button type="button" className="preview-toggle-btn" onClick={() => togglePreview(true)}>Cinema preview</button>
           <span className="connection"><i aria-hidden="true" className={connection.ready?'ready':''}/>{connection.label}</span>
         </div>
       </header>
